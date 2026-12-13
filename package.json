@@ -18,6 +18,7 @@
     "serve": "gatsby serve",
     "clean": "gatsby clean",
     "sync-resume": "node scripts/sync-resume.mjs",
+    "verify-resume": "node scripts/sync-resume.mjs",
     "test": "echo \"Write tests! -> https://gatsby.dev/unit-testing\" && exit 1"
   },
   "dependencies": {

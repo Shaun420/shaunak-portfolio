@@ -16,11 +16,11 @@ npm run develop   # local dev server
 
 ## Updating the resume
 
-After replacing `Shaunak_Hawaldar_Cloud_Analytics_Smart_Analytica.pdf` in the repo root:
+The canonical resume file is `static/resume.pdf` (Gatsby copies `static/` to `public/` on build, so the site serves it at `/resume.pdf`). To update: overwrite `static/resume.pdf` with the new PDF, update `src/data/content.js` to match, then:
 
 ```bash
-npm run sync-resume   # copies it to static/resume.pdf and verifies md5
 npm run build
+npm run verify-resume   # checks built public/resume.pdf matches static/resume.pdf
 ```
 
-Then update `src/data/content.js` to match the new PDF.
+

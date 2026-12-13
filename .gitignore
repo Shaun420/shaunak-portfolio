@@ -68,5 +68,5 @@ yarn-error.log
 # Yarn Integrity file
 .yarn-integrity
 
-package-lock.json
-*/package-lock.json
+# NOTE: package-lock.json is intentionally tracked — CI runs `npm ci`
+# against it and setup-node caches from it. Do not re-ignore.
