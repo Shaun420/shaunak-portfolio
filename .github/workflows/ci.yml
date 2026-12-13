@@ -13,5 +13,9 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+      # NOTE: `npm install`, not `npm ci` — the lockfile is generated on a
+      # Windows dev machine and lacks Linux-only optional native deps
+      # (@parcel/watcher-linux-x64-glibc, sharp binaries). `npm ci` would
+      # install that incomplete tree verbatim and the build would fail.
+      - run: npm install
       - run: npm run build
