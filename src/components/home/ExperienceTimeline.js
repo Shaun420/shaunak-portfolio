@@ -39,12 +39,23 @@ const ExperienceTimeline = () => (
                   </div>
                   <p className="m-0 mt-0.5 text-sm font-medium text-white/80">
                     {job.org}
-                    {job.location && (
+                    {job.location && job.locationHref ? (
+                      <a
+                        href={job.locationHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`View ${job.org} on Google Maps`}
+                        className="inline-flex items-center gap-0.5 text-white/65 underline decoration-dotted underline-offset-2 transition-colors hover:text-white"
+                      >
+                        {" · "}
+                        <MdLocationOn aria-hidden="true" size={14} /> {job.location}
+                      </a>
+                    ) : job.location ? (
                       <span className="inline-flex items-center gap-0.5 text-white/65">
                         {" · "}
                         <MdLocationOn aria-hidden="true" size={14} /> {job.location}
                       </span>
-                    )}
+                    ) : null}
                   </p>
                   <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed text-white/85 marker:text-violet-300">
                     {job.bullets.map(bullet => (

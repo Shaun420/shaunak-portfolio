@@ -212,8 +212,21 @@ const Hero = () => {
                 </div>
 
                 <p className="mb-0 mt-4 inline-flex items-center gap-1.5 text-sm text-white/70">
-                  <MdLocationOn aria-hidden="true" size={16} /> {currentRole.location} ·{" "}
-                  {currentRole.period}
+                  <MdLocationOn aria-hidden="true" size={16} />{" "}
+                  {currentRole.locationHref ? (
+                    <a
+                      href={currentRole.locationHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`View ${currentRole.org} on Google Maps`}
+                      className="underline decoration-dotted underline-offset-2 transition-colors hover:text-white"
+                    >
+                      {currentRole.location}
+                    </a>
+                  ) : (
+                    currentRole.location
+                  )}{" "}
+                  · {currentRole.period}
                 </p>
                 <ul className="mb-0 mt-3 space-y-2 pl-0 text-sm leading-relaxed text-white/85">
                   {currentRole.bullets.slice(0, 2).map(bullet => (

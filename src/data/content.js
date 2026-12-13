@@ -86,6 +86,7 @@ export const EXPERIENCE = [
     org: "Smart Analytica Pvt. Ltd.",
     period: "2026 – Present",
     location: "World Trade Center, Kharadi, Pune",
+    locationHref: "https://maps.app.goo.gl/HVggxWbcKU9s1Y5a6",
     icon: MdCloud,
     bullets: [
       "Currently interning in a DevOps role — supporting cloud infrastructure and deployment workflows.",
