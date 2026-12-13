@@ -23,14 +23,14 @@ import { AiOutlineInstagram } from "react-icons/ai"
 
 export const PROFILE = {
   name: "Shaunak Hawaldar",
-  title: "Cloud & Analytics Engineer",
+  title: "Cloud & DevOps Engineer",
   location: "Pune, Maharashtra, India",
   summary:
     "Computer Engineering student with a strong focus on cloud platforms, backend development, and data analytics. Built production-style backend services, data pipelines, and analytics solutions with an emphasis on reliability, testing, and automation. Skilled in Python, SQL, Node.js, and cloud tooling; seeking to contribute to cloud-backed analytics and AI initiatives.",
   stats: [
     { value: "9.66", label: "CGPA / 10" },
     { value: "2027", label: "B.Tech Batch" },
-    { value: "3", label: "Internships" },
+    { value: "4", label: "Internships" },
   ],
 }
 
@@ -81,6 +81,18 @@ export const SKILL_CATEGORIES = [
 ]
 
 export const EXPERIENCE = [
+  {
+    role: "Trainee Engineer (DevOps)",
+    org: "Smart Analytica Pvt. Ltd.",
+    period: "2026 – Present",
+    location: "World Trade Center, Kharadi, Pune",
+    icon: MdCloud,
+    bullets: [
+      "Currently interning in a DevOps role — supporting cloud infrastructure and deployment workflows.",
+      "Working with CI/CD pipelines, containerized deployments, and environment automation.",
+      "Collaborating with the engineering team on release processes and infrastructure reliability practices.",
+    ],
+  },
   {
     role: "Backend Developer Intern",
     org: "Graphura India Pvt. Ltd.",

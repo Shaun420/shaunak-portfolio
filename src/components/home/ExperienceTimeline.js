@@ -10,7 +10,7 @@ const ExperienceTimeline = () => (
       id="experience"
       icon={MdWorkHistory}
       title="Experience"
-      subtitle="Internships across backend, full-stack, and software development"
+      subtitle="Internships across DevOps, backend, full-stack, and software development"
       headerAccent="linear-gradient(135deg,#059669,#0284c7)"
     >
       <ol className="relative m-0 list-none space-y-8 p-0 pl-2">
