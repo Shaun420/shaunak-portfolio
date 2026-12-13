@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 # Cancel superseded runs on the same ref — don't burn minutes on stale code.
 concurrency:
