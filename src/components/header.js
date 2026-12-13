@@ -64,7 +64,7 @@ const Header = () => {
   }, [])
 
   const linkClass = id =>
-    `rounded-full px-3.5 py-2 text-[15px] font-medium no-underline transition-colors duration-200 lg:px-4 ${
+    `rounded-full whitespace-nowrap px-3.5 py-2 text-[15px] font-medium no-underline transition-colors duration-200 lg:px-4 ${
       active === id
         ? "bg-white/25 text-white"
         : "text-white/85 hover:bg-white/15 hover:text-white"
@@ -100,13 +100,13 @@ const Header = () => {
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
     >
       <div
-        className={`relative mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-2xl border border-white/25 bg-[#1d0b33]/90 shadow-xl backdrop-blur-md transition-[padding,background-color] duration-300 md:bg-black/35 ${
-          scrolled ? "px-3 py-2 sm:px-4 md:py-1.5" : "px-3 py-2 sm:px-4 md:py-2.5"
+        className={`relative mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-2xl border border-white/25 bg-[#1d0b33]/90 shadow-xl backdrop-blur-md transition-[padding,background-color] duration-300 lg:bg-black/35 ${
+          scrolled ? "px-3 py-2 sm:px-4 lg:py-1.5" : "px-3 py-2 sm:px-4 lg:py-2.5"
         }`}
       >
         <Link
           to="/"
-          className="flex min-h-[44px] items-center gap-2.5 no-underline"
+          className="flex min-h-[44px] min-w-0 items-center gap-2.5 no-underline"
           aria-label="Shaunak Hawaldar — home"
           onClick={() => setOpen(false)}
         >
@@ -117,18 +117,18 @@ const Header = () => {
             height="36"
             className="h-9 w-9 rounded-full object-cover ring-2 ring-white/40"
           />
-          <span className="hidden text-base font-bold text-white min-[360px]:block">
+          <span className="hidden whitespace-nowrap text-base font-bold text-white min-[360px]:block">
             Shaunak Hawaldar
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {LINKS.map(link => renderLink(link))}
         </nav>
 
         <button
           type="button"
-          className="home-pressable inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white md:hidden"
+          className="home-pressable inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -141,7 +141,7 @@ const Header = () => {
           <nav
             id="mobile-nav"
             aria-label="Mobile"
-            className="absolute inset-x-0 top-full z-50 mt-2 rounded-2xl border border-white/25 bg-[#2a1245]/95 p-2 shadow-2xl backdrop-blur-md md:hidden"
+            className="absolute inset-x-0 top-full z-50 mt-2 rounded-2xl border border-white/25 bg-[#2a1245]/95 p-2 shadow-2xl backdrop-blur-md lg:hidden"
           >
             <ul className="m-0 list-none space-y-1 p-0">
               {LINKS.map(link => (
