@@ -12,10 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      # NOTE: `npm install`, not `npm ci` — the lockfile is generated on a
-      # Windows dev machine and lacks Linux-only optional native deps
-      # (@parcel/watcher-linux-x64-glibc, sharp binaries). `npm ci` would
-      # install that incomplete tree verbatim and the build would fail.
+      # NOTE: `npm install` with NO committed lockfile on purpose — the dev
+      # machine is Windows; a Windows-generated package-lock.json lacks
+      # Linux-only optional native deps (@parcel/watcher-linux-x64-glibc,
+      # sharp binaries) and breaks Linux builds. Fresh resolve per
+      # environment installs the correct platform binaries.
       - run: npm install
       - run: npm run build
