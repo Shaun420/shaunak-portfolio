@@ -4,18 +4,41 @@ on:
   push:
   pull_request:
 
+# Cancel superseded runs on the same ref — don't burn minutes on stale code.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
-      # NOTE: `npm install` with NO committed lockfile on purpose — the dev
-      # machine is Windows; a Windows-generated package-lock.json lacks
-      # Linux-only optional native deps (@parcel/watcher-linux-x64-glibc,
-      # sharp binaries) and breaks Linux builds. Fresh resolve per
-      # environment installs the correct platform binaries.
-      - run: npm install
+          node-version: 22
+
+      # No committed lockfile on purpose (Windows-generated lock lacks Linux
+      # native deps). Cache node_modules keyed on package.json so unchanged
+      # dependency sets skip the download/extract cost; `npm install` below
+      # still runs every time to link bins and fill any gaps.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      # Gatsby incremental cache (.cache): skips unchanged plugin/query work.
+      - uses: actions/cache@v6
+        with:
+          path: .cache
+          key: ${{ runner.os }}-gatsby-${{ hashFiles('src/**', 'gatsby-config.js', 'package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-gatsby-
+
+      - run: npm install --no-audit --no-fund --prefer-offline
+
       - run: npm run build
