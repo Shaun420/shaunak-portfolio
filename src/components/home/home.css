@@ -107,3 +107,34 @@ html {
   .home-tile, .home-pressable, .home-project-header::after { transition: none; }
   .home-tile:hover, .home-pressable:hover { transform: none; }
 }
+
+/* Sticky header: gradient scrim so content passing behind/above the
+   floating pill (md+) melts into the page gradient instead of slicing
+   through as stray slivers. On portrait phones the header becomes a
+   full-bleed solid app bar — no inset gaps for content to peek through. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(109, 64, 170, 0.92) 0%, rgba(109, 64, 170, 0.5) 60%, rgba(109, 64, 170, 0) 100%);
+}
+.site-header > div {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 767.98px) {
+  .site-header {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    background: #1d0b33;
+  }
+  .site-header::before { display: none; }
+  .site-header > div {
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-top: 0 !important;
+  }
+}
