@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Portfolio</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --accent: #2b6cb0;
+            --border: #e2e8f0;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-top: 80px; /* Space for fixed header */
+        }
+
+        /* Fixed Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-main);
+            letter-spacing: -0.025em;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            margin-left: 2rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 700px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Stacked Fields Layout */
+        .profile-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 2rem;
+        }
+
+        .field-group:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .value {
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--text-main);
+        }
+
+        .value.bio {
+            font-size: 1.15rem;
+            color: #4a5568;
+            max-width: 65ch;
+        }
+
+        .value.highlight {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Responsive Tweak */
+        @media (max-width: 600px) {
+            .value {
+                font-size: 1.25rem;
+            }
+            nav {
+                display: none; /* Hide nav links on very small screens for cleanliness */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">PORTFOLIO</div>
+        <nav>
+            <a href="#" class="active">About</a>
+            <a href="#">Projects</a>
+            <a href="#">Resume</a>
+            <a href="#">Contact</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="profile-stack">
+            
+            <div class="field-group">
+                <span class="label">Name</span>
+                <span class="value highlight">Alex Sterling</span>
+            </div>
+
+            <div class="field-group">
+                <span class="label">Title</span>
+                <span class="value">Senior Solutions Architect</span>
+            </div>
+
+            <div class="field-group">
+                <span class="label">Location</span>
+                <span class="value">San Francisco, CA (Remote Available)</span>
+            </div>
+
+            <div class="field-group">
+                <span class="label">Email</span>
+                <span class="value">alex.sterling@example.com</span>
+            </div>
+
+            <div class="field-group">
+                <span class="label">Phone</span>
+                <span class="value">+1 (555) 019-2834</span>
+            </div>
+
+            <div class="field-group">
+                <span class="label">Short Bio</span>
+                <p class="value bio">
+                    I am a strategic thinker and technologist with over 8 years of experience building scalable web ecosystems. My passion lies in bridging the gap between complex backend architecture and intuitive user experiences. Currently focusing on cloud-native solutions and open-source contributions.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills - Professional Portfolio</title>
+    <style>
+        /* --- Shared Styles (Same as Index) --- */
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --accent: #2b6cb0;
+            --border: #e2e8f0;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-top: 80px;
+        }
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.025em; }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            margin-left: 2rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        nav a:hover, nav a.active { color: var(--accent); }
+
+        /* --- Skills Layout --- */
+        .container {
+            max-width: 800px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .page-title {
+            margin-bottom: 3rem;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .skills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem; /* Space between skill items */
+        }
+
+        .skill-item {
+            display: flex;
+            flex-direction: column; /* Stacked vertically per request */
+            gap: 0.5rem;
+        }
+
+        /* 1. Label */
+        .skill-label {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* 2. Numeric Level */
+        .skill-level-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* 3. Progress Bar Container */
+        .progress-track {
+            height: 12px;
+            background-color: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden; /* Ensures the inner bar respects the radius */
+            margin-top: 0.25rem;
+        }
+
+        /* Animated Bar Fill */
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent);
+            border-radius: 6px;
+            width: 0; /* Start at 0 for animation */
+            animation: fillBar 1.5s ease-out forwards;
+        }
+
+        /* Animation Keyframes */
+        @keyframes fillBar {
+            from { width: 0; }
+            to { width: var(--target-width); }
+        }
+
+        /* Staggered Animation Delays for visual flow */
+        .skill-item:nth-child(1) .progress-fill { animation-delay: 0.1s; }
+        .skill-item:nth-child(2) .progress-fill { animation-delay: 0.2s; }
+        .skill-item:nth-child(3) .progress-fill { animation-delay: 0.3s; }
+        .skill-item:nth-child(4) .progress-fill { animation-delay: 0.4s; }
+        .skill-item:nth-child(5) .progress-fill { animation-delay: 0.5s; }
+
+        @media (max-width: 600px) {
+            nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">PORTFOLIO</div>
+        <nav>
+            <a href="index.html">About</a>
+            <a href="projects.html">Projects</a>
+            <a href="#" class="active">Skills</a>
+            <a href="#">Contact</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">Technical Proficiency</h1>
+
+        <div class="skills-list">
+
+            <div class="skill-item">
+                <span class="skill-label">JavaScript (ES6+)</span>
+                <span class="skill-level-text">90% - Advanced</span>
+                <div class="progress-track">
+                    <div class="progress-fill" style="--target-width: 90%"></div>
+                </div>
+            </div>
+
+            <div class="skill-item">
+                <span class="skill-label">React & Redux</span>
+                <span class="skill-level-text">85% - Advanced</span>
+                <div class="progress-track">
+                    <div class="progress-fill" style="--target-width: 85%"></div>
+                </div>
+            </div>
+
+            <div class="skill-item">
+                <span class="skill-label">Python & Django</span>
+                <span class="skill-level-text">75% - Intermediate</span>
+                <div class="progress-track">
+                    <div class="progress-fill" style="--target-width: 75%"></div>
+                </div>
+            </div>
+
+            <div class="skill-item">
+                <span class="skill-label">DevOps (Docker/AWS)</span>
+                <span class="skill-level-text">60% - Intermediate</span>
+                <div class="progress-track">
+                    <div class="progress-fill" style="--target-width: 60%"></div>
+                </div>
+            </div>
+
+            <div class="skill-item">
+                <span class="skill-label">UI/UX Design Principles</span>
+                <span class="skill-level-text">80% - Proficient</span>
+                <div class="progress-track">
+                    <div class="progress-fill" style="--target-width: 80%"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

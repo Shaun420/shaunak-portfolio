@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Builder</title>
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --primary: #2563eb;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --paper: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --font-ui: 'Segoe UI', system-ui, sans-serif;
+            --font-resume: 'Georgia', serif; /* Serif looks more professional on paper */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-ui);
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.5;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* --- Layout Grid --- */
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Split screen: Form | Preview */
+            gap: 2rem;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* --- Form Section --- */
+        .editor-panel {
+            background: var(--paper);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, textarea {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: inherit;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .helper-text {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: -0.25rem;
+        }
+
+        .action-bar {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover { opacity: 0.9; }
+
+        /* --- Resume Preview Section --- */
+        .preview-panel {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .resume-paper {
+            background: white;
+            width: 100%;
+            max-width: 8.5in; /* Standard US Letter width */
+            min-height: 11in;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            font-family: var(--font-resume);
+            color: #333;
+            display: none; /* Hidden by default until generated */
+        }
+
+        /* Resume Typography */
+        .res-header { text-align: center; margin-bottom: 2rem; border-bottom: 1px solid #333; padding-bottom: 1rem; }
+        .res-name { font-size: 2.5rem; font-weight: bold; margin-bottom: 0.5rem; text-transform: uppercase; }
+        .res-contact { font-size: 0.9rem; font-style: italic; color: #555; }
+        
+        .res-section { margin-bottom: 1.5rem; }
+        .res-section-title { 
+            font-size: 1.1rem; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            border-bottom: 1px solid #ccc; 
+            margin-bottom: 0.75rem; 
+            padding-bottom: 0.25rem;
+            color: #111;
+        }
+
+        .res-content p { margin-bottom: 0.75rem; text-align: justify; }
+        .res-content ul { margin-left: 1.5rem; margin-bottom: 0.75rem; }
+        .res-bold { font-weight: bold; }
+
+        /* Placeholder State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 500px;
+            color: var(--text-light);
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            width: 100%;
+            background: rgba(255,255,255,0.5);
+        }
+
+        @media (max-width: 900px) {
+            .app-container { grid-template-columns: 1fr; }
+            .preview-panel { order: -1; margin-bottom: 2rem; } /* Show preview on top on mobile if active */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="editor-panel">
+            <h2 class="section-title">Resume Builder Input</h2>
+            <form id="resumeForm" class="form-stack">
+                
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="Jane Doe" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Contact Info</label>
+                    <input type="text" id="email" placeholder="jane@example.com" style="margin-bottom: 0.5rem;">
+                    <input type="text" id="phone" placeholder="(555) 123-4567" style="margin-bottom: 0.5rem;">
+                    <input type="text" id="location" placeholder="New York, NY">
+                </div>
+
+                <div class="input-group">
+                    <label>Professional Summary</label>
+                    <textarea id="summary" placeholder="Briefly describe your career goals and main attributes..."></textarea>
+                    <span class="helper-text">AI Tip: We will polish this into a professional intro.</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Key Skills</label>
+                    <textarea id="skills" placeholder="Java, Project Management, Public Speaking, SQL..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Experience</label>
+                    <textarea id="experience" placeholder="Software Engineer at TechCorp: Built APIs, led team of 3..."></textarea>
+                    <span class="helper-text">List roles and key achievements. We will format them.</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Key Projects</label>
+                    <textarea id="projects" placeholder="E-commerce App: React-based store with Stripe payment..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Education</label>
+                    <textarea id="education" placeholder="BS Computer Science, University of Technology, 2020"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Certifications</label>
+                    <textarea id="certs" placeholder="AWS Certified Solutions Architect, Google Analytics..."></textarea>
+                </div>
+
+                <div class="action-bar">
+                    <button type="button" class="btn btn-primary" onclick="generateResume()">Generate Resume</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="preview-panel">
+            <div id="emptyState" class="empty-state">
+                <h3>Ready to Build</h3>
+                <p>Fill out the form and click Generate</p>
+            </div>
+
+            <div id="resumePaper" class="resume-paper">
+                <header class="res-header">
+                    <div id="resName" class="res-name"></div>
+                    <div id="resContact" class="res-contact"></div>
+                </header>
+
+                <div class="res-body">
+                    <section class="res-section">
+                        <div class="res-section-title">Professional Profile</div>
+                        <div id="resSummary" class="res-content"></div>
+                    </section>
+
+                    <section class="res-section">
+                        <div class="res-section-title">Core Competencies</div>
+                        <div id="resSkills" class="res-content"></div>
+                    </section>
+
+                    <section class="res-section">
+                        <div class="res-section-title">Professional Experience</div>
+                        <div id="resExperience" class="res-content"></div>
+                    </section>
+
+                    <section class="res-section">
+                        <div class="res-section-title">Key Projects</div>
+                        <div id="resProjects" class="res-content"></div>
+                    </section>
+
+                    <section class="res-section">
+                        <div class="res-section-title">Education & Certifications</div>
+                        <div id="resEducation" class="res-content"></div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function generateResume() {
+            // 1. Get Values
+            const name = document.getElementById('name').value || "Your Name";
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const location = document.getElementById('location').value;
+            const summary = document.getElementById('summary').value;
+            const skills = document.getElementById('skills').value;
+            const experience = document.getElementById('experience').value;
+            const projects = document.getElementById('projects').value;
+            const education = document.getElementById('education').value;
+            const certs = document.getElementById('certs').value;
+
+            // 2. Hide Empty State / Show Resume
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('resumePaper').style.display = 'block';
+
+            // 3. Populate Header
+            document.getElementById('resName').textContent = name;
+            // Format contact line with separators
+            const contactParts = [email, phone, location].filter(Boolean);
+            document.getElementById('resContact').textContent = contactParts.join("  •  ");
+
+            // 4. Smart Format: Summary
+            // Wraps the text in a polished sentence if it's short, or paragraphs if long.
+            const formattedSummary = summary 
+                ? `<p>${summary}</p>` 
+                : `<p>Dedicated professional looking to leverage extensive skills to drive organizational success.</p>`;
+            document.getElementById('resSummary').innerHTML = formattedSummary;
+
+            // 5. Smart Format: Skills
+            // Transforms comma-separated list into a clean sentence.
+            if (skills) {
+                const skillList = skills.split(',').map(s => s.trim()).join(", ");
+                document.getElementById('resSkills').innerHTML = `<p>Proficient in a diverse technical and professional stack including: <strong>${skillList}</strong>.</p>`;
+            } else {
+                document.getElementById('resSkills').innerHTML = "<p>No skills listed.</p>";
+            }
+
+            // 6. Smart Format: Experience
+            // Splits by newline and creates bullet points or paragraphs.
+            if (experience) {
+                // Heuristic: If lines start with a dash, treat as bullets. Otherwise, paragraphs.
+                const lines = experience.split('\n').filter(line => line.trim() !== "");
+                let html = "";
+                lines.forEach(line => {
+                    html += `<p class="experience-entry">${line}</p>`;
+                });
+                document.getElementById('resExperience').innerHTML = html;
+            } else {
+                 document.getElementById('resExperience').innerHTML = "<p>Pending experience details.</p>";
+            }
+
+            // 7. Smart Format: Projects
+            if (projects) {
+                const lines = projects.split('\n').filter(line => line.trim() !== "");
+                let html = "<ul>";
+                lines.forEach(line => {
+                    html += `<li>${line}</li>`;
+                });
+                html += "</ul>";
+                document.getElementById('resProjects').innerHTML = html;
+            }
+
+            // 8. Smart Format: Education & Certs
+            let eduHtml = "";
+            if (education) {
+                eduHtml += `<p><strong>Education:</strong> ${education}</p>`;
+            }
+            if (certs) {
+                eduHtml += `<p><strong>Certifications:</strong> ${certs}</p>`;
+            }
+            document.getElementById('resEducation').innerHTML = eduHtml || "<p>Not specified.</p>";
+        }
+    </script>
+</body>
+</html>

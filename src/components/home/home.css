@@ -1,0 +1,109 @@
+html {
+  font-size: clamp(15px, 14px + 0.35vw, 16.5px);
+}
+.home-reveal { min-width: 0; }
+.home-grad-text {
+  background: linear-gradient(90deg, #ffffff 0%, #e9d5ff 35%, #f0abfc 55%, #ffffff 80%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #ffffff;
+  animation: homeGradientPan 8s ease-in-out infinite;
+}
+@media (max-width: 640px) {
+  :root { --size-gutter: 1rem; }
+}
+
+/* Home page motion + tile system (global CSS, home- prefixed).
+   Transform/opacity only; respects prefers-reduced-motion. */
+
+.home-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.home-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.home-tile {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.home-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+}
+.home-tile:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.home-pressable {
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.home-pressable:hover { transform: translateY(-2px); }
+.home-pressable:active { transform: translateY(0) scale(0.97); }
+.home-pressable:focus-visible,
+.home-tile a:focus-visible {
+  outline: 3px solid #c4b5fd;
+  outline-offset: 2px;
+}
+
+/* Hero avatar gradient ring (slow pan) + soft float */
+@keyframes homeGradientPan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.home-hero-ring {
+  background: linear-gradient(120deg, #8b5cf6, #d946ef, #38bdf8, #8b5cf6);
+  background-size: 220% 220%;
+  animation: homeGradientPan 9s ease-in-out infinite;
+}
+@keyframes homeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.home-float { animation: homeFloat 5s ease-in-out infinite; }
+
+/* Timeline connector line draw-in */
+.home-timeline-dot {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+.home-timeline-item:hover .home-timeline-dot {
+  transform: scale(1.25);
+  background-color: #c4b5fd;
+}
+
+/* Project tile header sheen sweep on hover */
+.home-project-header { position: relative; overflow: hidden; }
+.home-project-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.22) 50%, transparent 60%);
+  transform: translateX(-120%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.home-tile:hover .home-project-header::after { transform: translateX(120%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .home-hero-ring, .home-float, .home-grad-text { animation: none; }
+  .home-tile, .home-pressable, .home-project-header::after { transition: none; }
+  .home-tile:hover, .home-pressable:hover { transform: none; }
+}

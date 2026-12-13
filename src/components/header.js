@@ -1,0 +1,162 @@
+import * as React from "react"
+import { Link } from "gatsby"
+import { MdMenu, MdClose } from "react-icons/md"
+import avatarImg from "../images/avatar.webp"
+import "../components/home/home.css"
+
+const LINKS = [
+  { label: "Home", href: "/", id: null },
+  { label: "About Me", href: "/#about", id: "about" },
+  { label: "Experience", href: "/#experience", id: "experience" },
+  { label: "Skills", href: "/#skills", id: "skills" },
+  { label: "Projects", href: "/#projects", id: "projects" },
+  { label: "Contact Me", href: "/#contact", id: "contact" },
+]
+
+const SECTION_IDS = ["about", "experience", "skills", "projects", "contact"]
+
+/**
+ * Floating glass pill header (modern portfolio-template pattern):
+ * sticky with backdrop blur, shrinks on scroll, scrollspy highlights the
+ * section in view, links collapse to a hamburger panel below md.
+ */
+const Header = () => {
+  const [open, setOpen] = React.useState(false)
+  const [scrolled, setScrolled] = React.useState(false)
+  const [active, setActive] = React.useState(null)
+
+  // Scroll listener drives both the shrink-on-scroll state and the
+  // scrollspy. Position math (not IntersectionObserver) so smooth
+  // anchor jumps and instant jumps resolve identically.
+  React.useEffect(() => {
+    let ticking = false
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      window.requestAnimationFrame(() => {
+        ticking = false
+        const y = window.scrollY
+        setScrolled(y > 24)
+        if (y < 180) {
+          setActive(null)
+          return
+        }
+        const probe = y + window.innerHeight * 0.4
+        let current = null
+        SECTION_IDS.forEach(id => {
+          const el = document.getElementById(id)
+          if (el && el.getBoundingClientRect().top + y <= probe) current = id
+        })
+        setActive(current)
+      })
+    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  React.useEffect(() => {
+    const onKey = event => {
+      if (event.key === "Escape") setOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
+  const linkClass = id =>
+    `rounded-full px-3.5 py-2 text-[15px] font-medium no-underline transition-colors duration-200 lg:px-4 ${
+      active === id
+        ? "bg-white/25 text-white"
+        : "text-white/85 hover:bg-white/15 hover:text-white"
+    }`
+
+  const renderLink = (link, onNavigate) => {
+    const current =
+      link.id === null ? (active === null ? "page" : undefined) : active === link.id ? "location" : undefined
+    if (link.id === null) {
+      return (
+        <Link key={link.label} to="/" className={linkClass(null)} aria-current={current} onClick={onNavigate}>
+          {link.label}
+        </Link>
+      )
+    }
+    return (
+      <a
+        key={link.label}
+        href={link.href}
+        rel="external"
+        className={linkClass(link.id)}
+        aria-current={current}
+        onClick={onNavigate}
+      >
+        {link.label}
+      </a>
+    )
+  }
+
+  return (
+    <header
+      className="sticky top-0 z-50 px-3 sm:px-5"
+      style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+    >
+      <div
+        className={`relative mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-2xl border border-white/25 bg-black/35 shadow-xl backdrop-blur-md transition-all duration-300 ${
+          scrolled ? "px-3 py-1.5 sm:px-4" : "px-3 py-2.5 sm:px-4"
+        }`}
+      >
+        <Link
+          to="/"
+          className="flex min-h-[44px] items-center gap-2.5 no-underline"
+          aria-label="Shaunak Hawaldar — home"
+          onClick={() => setOpen(false)}
+        >
+          <img
+            src={avatarImg}
+            alt=""
+            width="36"
+            height="36"
+            className="h-9 w-9 rounded-full object-cover ring-2 ring-white/40"
+          />
+          <span className="hidden text-base font-bold text-white min-[420px]:block">
+            Shaunak Hawaldar
+          </span>
+        </Link>
+
+        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          {LINKS.map(link => renderLink(link))}
+        </nav>
+
+        <button
+          type="button"
+          className="home-pressable inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white md:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen(value => !value)}
+        >
+          {open ? <MdClose size={24} /> : <MdMenu size={24} />}
+        </button>
+
+        {open && (
+          <nav
+            id="mobile-nav"
+            aria-label="Mobile"
+            className="absolute inset-x-0 top-full z-50 mt-2 rounded-2xl border border-white/25 bg-[#2a1245]/95 p-2 shadow-2xl backdrop-blur-md md:hidden"
+          >
+            <ul className="m-0 list-none space-y-1 p-0">
+              {LINKS.map(link => (
+                <li key={link.label}>
+                  <span className="block [&>*]:flex [&>*]:min-h-[48px] [&>*]:items-center [&>*]:rounded-xl [&>*]:px-4">
+                    {renderLink(link, () => setOpen(false))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+    </header>
+  )
+}
+
+export default Header

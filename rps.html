@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors - ASCII Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'JetBrains Mono', monospace; }
+    pre { line-height: 1.15; }
+    @keyframes shake {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .hand-shake { animation: shake 0.22s ease-in-out infinite; }
+    @keyframes pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .score-pop { animation: pop 0.3s ease-out; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex items-center justify-center p-4">
+  <div x-data="rpsGame()" x-init="init()" class="max-w-2xl w-full bg-zinc-900 border-2 border-zinc-700 rounded-xl p-6 shadow-2xl space-y-5 text-center">
+
+    <!-- ASCII Banner -->
+    <pre class="text-[8px] sm:text-xs text-amber-400 font-bold leading-tight overflow-x-auto select-none">
+ ____            _      ____                         ____       _                          
+|  _ \ ___   ___| | __ |  _ \ __ _ _ __   ___ _ __   / ___|  ___(_)___ ___  ___  _ __ ___  
+| |_) / _ \ / __| |/ / | |_) / _` | '_ \ / _ \ '__|  \___ \ / __| / __/ __|/ _ \| '__/ __| 
+|  _ < (_) | (__|   <  |  __/ (_| | |_) |  __/ |      ___) | (__| \__ \__ \ (_) | |  \__ \ 
+|_| \_\___/ \___|_|\_\ |_|   \__,_| .__/ \___|_|     |____/ \___|_|___/___/\___/|_|  |___/ 
+                                  |_|                                                      
+    </pre>
+
+    <!-- Scoreboard -->
+    <div class="grid grid-cols-3 gap-3 bg-black/60 p-4 rounded-lg border border-zinc-800">
+      <div>
+        <div class="text-xs text-zinc-500 font-bold tracking-widest">[ PLAYER ]</div>
+        <div class="text-3xl font-extrabold text-emerald-400 mt-1" :class="lastScorer === 'player' ? 'score-pop' : ''" x-text="scores.player"></div>
+      </div>
+      <div>
+        <div class="text-xs text-zinc-500 font-bold tracking-widest">[ TIES ]</div>
+        <div class="text-3xl font-extrabold text-yellow-400 mt-1" x-text="scores.ties"></div>
+      </div>
+      <div>
+        <div class="text-xs text-zinc-500 font-bold tracking-widest">[ AI BOT ]</div>
+        <div class="text-3xl font-extrabold text-red-400 mt-1" :class="lastScorer === 'computer' ? 'score-pop' : ''" x-text="scores.computer"></div>
+      </div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="grid grid-cols-3 gap-3 text-xs">
+      <div class="bg-zinc-950 border border-zinc-800 rounded-lg py-2 px-1">
+        <span class="text-zinc-500">ROUNDS </span><span class="font-bold text-zinc-200" x-text="totalRounds"></span>
+      </div>
+      <div class="bg-zinc-950 border border-zinc-800 rounded-lg py-2 px-1">
+        <span class="text-zinc-500">WIN% </span><span class="font-bold text-zinc-200" x-text="winRate + '%'"></span>
+      </div>
+      <div class="bg-zinc-950 border border-zinc-800 rounded-lg py-2 px-1">
+        <span class="text-zinc-500">STREAK </span><span class="font-bold" :class="streakColor" x-text="streakText"></span>
+      </div>
+    </div>
+
+    <!-- ASCII Battle Arena -->
+    <div class="bg-black/80 rounded-lg p-4 border border-zinc-800">
+      <div class="flex justify-between text-xs font-bold text-zinc-500 border-b border-zinc-800 pb-2 mb-3">
+        <span x-text="playerChoice ? 'YOU: ' + playerChoice.toUpperCase() : 'YOU: WAITING...'"></span>
+        <span class="text-zinc-600">== VS ==</span>
+        <span x-text="computerChoice ? 'AI: ' + computerChoice.toUpperCase() : 'AI: WAITING...'"></span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 items-center justify-items-center min-h-[140px]">
+        <div class="w-full flex justify-center text-emerald-400 font-mono" :class="isAnimating ? 'hand-shake' : ''">
+          <pre class="text-[11px] sm:text-xs text-left" x-text="playerAscii"></pre>
+        </div>
+        <div class="w-full flex justify-center text-rose-400 font-mono" :class="isAnimating ? 'hand-shake' : ''">
+          <pre class="text-[11px] sm:text-xs text-left" x-text="computerAscii"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Message Box -->
+    <div class="p-3 bg-zinc-950 border border-zinc-800 rounded-lg min-h-[50px] flex items-center justify-center" aria-live="polite">
+      <p class="text-base font-bold tracking-wider" :class="resultColor" x-text="resultText"></p>
+    </div>
+
+    <!-- Choice Buttons -->
+    <div class="grid grid-cols-3 gap-3">
+      <button @click="play('Rock')" :disabled="isAnimating" class="py-3 px-2 bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-200 hover:text-white border border-zinc-700 hover:border-emerald-500 rounded-lg font-bold text-sm tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed">
+        [R] ROCK 🪨
+      </button>
+      <button @click="play('Paper')" :disabled="isAnimating" class="py-3 px-2 bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-200 hover:text-white border border-zinc-700 hover:border-blue-500 rounded-lg font-bold text-sm tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed">
+        [P] PAPER 📄
+      </button>
+      <button @click="play('Scissors')" :disabled="isAnimating" class="py-3 px-2 bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-200 hover:text-white border border-zinc-700 hover:border-amber-500 rounded-lg font-bold text-sm tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed">
+        [S] SCISSORS ✂️
+      </button>
+    </div>
+
+    <!-- Round Log -->
+    <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-3">
+      <div class="text-[10px] text-zinc-500 font-bold tracking-widest mb-2">[ LAST ROUNDS ]</div>
+      <div class="flex flex-wrap gap-2 justify-center min-h-[26px]">
+        <template x-for="(r, i) in roundLog" :key="i">
+          <span class="inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-bold"
+                :class="r.mark === 'W' ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-400'
+                      : r.mark === 'L' ? 'bg-rose-500/10 border-rose-500/40 text-rose-400'
+                      : 'bg-zinc-800 border-zinc-700 text-zinc-400'">
+            <span x-text="r.mark"></span>
+            <span x-text="r.you"></span>
+            <span class="text-zinc-600">vs</span>
+            <span x-text="r.ai"></span>
+          </span>
+        </template>
+        <span x-show="roundLog.length === 0" class="text-xs text-zinc-600">No rounds yet — make a move!</span>
+      </div>
+    </div>
+
+    <!-- Action Footer -->
+    <div class="flex justify-between items-center pt-1 text-xs text-zinc-500">
+      <span>Hotkeys: <kbd class="px-1.5 py-0.5 bg-zinc-800 border border-zinc-700 rounded text-zinc-300">R</kbd> <kbd class="px-1.5 py-0.5 bg-zinc-800 border border-zinc-700 rounded text-zinc-300">P</kbd> <kbd class="px-1.5 py-0.5 bg-zinc-800 border border-zinc-700 rounded text-zinc-300">S</kbd></span>
+      <span class="flex items-center gap-3">
+        <button @click="toggleSound()" class="hover:text-zinc-300 underline" x-text="soundOn ? '🔊 Sound On' : '🔇 Muted'"></button>
+        <button @click="resetGame()" :disabled="isAnimating" class="hover:text-zinc-300 underline disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed">
+          Reset Score
+        </button>
+      </span>
+    </div>
+  </div>
+
+  <script>
+    const PLAYER_ART = {
+      'Rock': `    _______          
+---'   ____)         
+      (_____)        
+      (_____)        
+      (____)         
+---.__(___)          `,
+      'Paper': `    _______          
+---'   ____)____     
+          ______)    
+          _______)   
+         _______)    
+---.__________)      `,
+      'Scissors': `    _______          
+---'   ____)____     
+          ______)    
+       __________)   
+      (____)         
+---.__(___)          `,
+      'Empty': `                     
+    [ READY ]        
+    Waiting for      
+    your move...     
+
+                     `
+    };
+
+    const COMPUTER_ART = {
+      'Rock': `          _______    
+         (____   '---
+        (_____)      
+        (_____)      
+         (____)      
+          (___)__.---`,
+      'Paper': `       _______       
+  ____(____   '---   
+ (______             
+(_______             
+ (_______            
+   (__________.---   `,
+      'Scissors': `       _______       
+  ____(____   '---   
+ (______             
+(__________          
+      (____)         
+       (___)__.---   `,
+      'Empty': `                     
+        [ READY ]    
+       Waiting for   
+       opponent...   
+
+                     `
+    };
+
+    const MOVES = ['Rock', 'Paper', 'Scissors'];
+    const ICONS = { Rock: '🪨', Paper: '📄', Scissors: '✂️' };
+
+    function rpsGame() {
+      return {
+        scores: { player: 0, computer: 0, ties: 0 },
+        streak: 0,
+        best: { player: 0, computer: 0 },
+        playerChoice: null,
+        computerChoice: null,
+        resultText: 'SELECT YOUR MOVE TO BATTLE!',
+        resultColor: 'text-zinc-400',
+        isAnimating: false,
+        lastScorer: null,
+        soundOn: true,
+        history: [],
+        transitions: {
+          Rock: { Rock: 0, Paper: 0, Scissors: 0 },
+          Paper: { Rock: 0, Paper: 0, Scissors: 0 },
+          Scissors: { Rock: 0, Paper: 0, Scissors: 0 }
+        },
+        roundLog: [],
+        winMap: { Rock: 'Scissors', Scissors: 'Paper', Paper: 'Rock' },
+        counterMap: { Rock: 'Paper', Paper: 'Scissors', Scissors: 'Rock' },
+        _timer: null,
+        _ctx: null,
+
+        get playerAscii() { return this.playerChoice ? PLAYER_ART[this.playerChoice] : PLAYER_ART['Empty']; },
+        get computerAscii() { return this.computerChoice ? COMPUTER_ART[this.computerChoice] : COMPUTER_ART['Empty']; },
+        get totalRounds() { return this.scores.player + this.scores.computer + this.scores.ties; },
+        get winRate() { return this.totalRounds ? Math.round((this.scores.player / this.totalRounds) * 100) : 0; },
+        get streakText() {
+          if (this.streak > 0) return '+' + this.streak;
+          if (this.streak < 0) return this.streak;
+          return '—';
+        },
+        get streakColor() {
+          if (this.streak > 0) return 'text-emerald-400';
+          if (this.streak < 0) return 'text-rose-400';
+          return 'text-zinc-500';
+        },
+
+        init() {
+          this.load();
+          window.addEventListener('keydown', (e) => {
+            if (this.isAnimating) return;
+            const key = e.key.toLowerCase();
+            if (key === 'r') this.play('Rock');
+            if (key === 'p') this.play('Paper');
+            if (key === 's') this.play('Scissors');
+          });
+        },
+
+        /* ---------- persistence ---------- */
+        save() {
+          try {
+            localStorage.setItem('rps-ascii', JSON.stringify({
+              scores: this.scores, streak: this.streak, best: this.best,
+              history: this.history, transitions: this.transitions,
+              roundLog: this.roundLog, soundOn: this.soundOn
+            }));
+          } catch (e) {}
+        },
+        load() {
+          try {
+            const d = JSON.parse(localStorage.getItem('rps-ascii'));
+            if (!d) return;
+            this.scores = d.scores || this.scores;
+            this.streak = d.streak || 0;
+            this.best = d.best || this.best;
+            this.history = d.history || [];
+            this.transitions = d.transitions || this.transitions;
+            this.roundLog = d.roundLog || [];
+            this.soundOn = d.soundOn !== false;
+          } catch (e) {}
+        },
+
+        /* ---------- audio ---------- */
+        beep(freq, dur = 0.08, type = 'square', vol = 0.04, delay = 0) {
+          if (!this.soundOn) return;
+          try {
+            this._ctx = this._ctx || new (window.AudioContext || window.webkitAudioContext)();
+            const t = this._ctx.currentTime + delay;
+            const o = this._ctx.createOscillator();
+            const g = this._ctx.createGain();
+            o.type = type;
+            o.frequency.value = freq;
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(this._ctx.destination);
+            o.start(t); o.stop(t + dur);
+          } catch (e) {}
+        },
+        toggleSound() { this.soundOn = !this.soundOn; this.save(); },
+
+        /* ---------- AI: Markov prediction of your next move ---------- */
+        predictAI() {
+          if (this.history.length === 0 || Math.random() < 0.15) {
+            return MOVES[Math.floor(Math.random() * MOVES.length)];
+          }
+          const last = this.history[this.history.length - 1];
+          const counts = this.transitions[last];
+          let likely = null, max = -1;
+          for (const m of MOVES) {
+            if (counts[m] > max) { max = counts[m]; likely = m; }
+          }
+          if (max === 0) return MOVES[Math.floor(Math.random() * MOVES.length)];
+          return this.counterMap[likely]; // play the counter to your most likely next move
+        },
+
+        /* ---------- game flow ---------- */
+        play(choice) {
+          if (this.isAnimating) return;
+          this.isAnimating = true;
+          this.lastScorer = null;
+          this.playerChoice = choice;
+          this.computerChoice = MOVES[Math.floor(Math.random() * MOVES.length)];
+          this.resultText = 'RO...';
+          this.resultColor = 'text-amber-400';
+          this.beep(330, 0.07);
+
+          let tick = 0;
+          this._timer = setInterval(() => {
+            tick++;
+            this.computerChoice = MOVES[Math.floor(Math.random() * MOVES.length)];
+            if (tick === 1) { this.resultText = 'SHAM...'; this.beep(330, 0.07); }
+            if (tick === 2) { this.resultText = 'BO!'; this.beep(440, 0.07); }
+            if (tick >= 3) {
+              clearInterval(this._timer);
+              this._timer = null;
+              this.resolve(choice);
+            }
+          }, 220);
+        },
+
+        resolve(choice) {
+          const aiChoice = this.predictAI();
+          this.computerChoice = aiChoice;
+
+          // learn from the player's transition patterns
+          if (this.history.length > 0) {
+            const last = this.history[this.history.length - 1];
+            this.transitions[last][choice]++;
+          }
+          this.history.push(choice);
+          if (this.history.length > 100) this.history.shift();
+
+          let mark;
+          if (choice === aiChoice) {
+            this.scores.ties++;
+            this.streak = 0;
+            this.resultText = "=== IT'S A DRAW! ===";
+            this.resultColor = 'text-yellow-400';
+            this.beep(260, 0.15, 'triangle');
+            mark = 'D';
+          } else if (this.winMap[choice] === aiChoice) {
+            this.scores.player++;
+            this.streak = this.streak > 0 ? this.streak + 1 : 1;
+            if (this.streak > this.best.player) this.best.player = this.streak;
+            this.lastScorer = 'player';
+            this.resultText = '★ ★ ★ YOU WIN! ★ ★ ★';
+            this.resultColor = 'text-emerald-400';
+            this.beep(523, 0.09, 'square', 0.04, 0);
+            this.beep(659, 0.09, 'square', 0.04, 0.09);
+            this.beep(784, 0.14, 'square', 0.04, 0.18);
+            mark = 'W';
+          } else {
+            this.scores.computer++;
+            this.streak = this.streak < 0 ? this.streak - 1 : -1;
+            if (-this.streak > this.best.computer) this.best.computer = -this.streak;
+            this.lastScorer = 'computer';
+            this.resultText = '💀 AI BOT WINS! 💀';
+            this.resultColor = 'text-rose-400';
+            this.beep(220, 0.12, 'sawtooth', 0.04, 0);
+            this.beep(147, 0.2, 'sawtooth', 0.04, 0.12);
+            mark = 'L';
+          }
+
+          this.roundLog.unshift({ mark: mark, you: ICONS[choice], ai: ICONS[aiChoice] });
+          if (this.roundLog.length > 8) this.roundLog.pop();
+
+          this.save();
+          this.isAnimating = false;
+        },
+
+        resetGame() {
+          if (this.isAnimating) return;
+          this.scores = { player: 0, computer: 0, ties: 0 };
+          this.streak = 0;
+          this.best = { player: 0, computer: 0 };
+          this.playerChoice = null;
+          this.computerChoice = null;
+          this.history = [];
+          this.transitions = {
+            Rock: { Rock: 0, Paper: 0, Scissors: 0 },
+            Paper: { Rock: 0, Paper: 0, Scissors: 0 },
+            Scissors: { Rock: 0, Paper: 0, Scissors: 0 }
+          };
+          this.roundLog = [];
+          this.lastScorer = null;
+          this.resultText = 'SCORES RESET. READY!';
+          this.resultColor = 'text-zinc-400';
+          try { localStorage.removeItem('rps-ascii'); } catch (e) {}
+        }
+      }
+    }
+  </script>
+</body>
+</html>
