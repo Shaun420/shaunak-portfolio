@@ -1,6 +1,7 @@
 # Shaunak Hawaldar — Portfolio
 
 ![CI](https://github.com/Shaun420/shaunak-portfolio/actions/workflows/ci.yml/badge.svg)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/bebe97f8-eb85-4c39-92f6-872b287fc3be/deploy-status)](https://shaun420.netlify.app)
 
 Personal portfolio website. Gatsby 5 + React 18 + Tailwind CSS v3, purple-gradient bento-tile layout with scroll-reveal animations and a games section (Rock Paper Scissors + Minesweeper).
 
