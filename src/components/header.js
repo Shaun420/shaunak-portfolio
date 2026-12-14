@@ -7,13 +7,13 @@ import "../components/home/home.css"
 const LINKS = [
   { label: "Home", href: "/", id: null },
   { label: "About Me", href: "/#about", id: "about" },
-  { label: "Experience", href: "/#experience", id: "experience" },
   { label: "Skills", href: "/#skills", id: "skills" },
+  { label: "Experience", href: "/#experience", id: "experience" },
   { label: "Projects", href: "/#projects", id: "projects" },
   { label: "Contact Me", href: "/#contact", id: "contact" },
 ]
 
-const SECTION_IDS = ["about", "experience", "skills", "projects", "contact"]
+const SECTION_IDS = ["about", "skills", "experience", "projects", "contact"]
 
 /**
  * Floating glass pill header (modern portfolio-template pattern):
@@ -27,32 +27,34 @@ const Header = () => {
 
   // Scroll listener drives both the shrink-on-scroll state and the
   // scrollspy. Position math (not IntersectionObserver) so smooth
-  // anchor jumps and instant jumps resolve identically.
+  // anchor jumps and instant jumps resolve identically. Runs
+  // synchronously on scroll/hashchange — no rAF throttle, which can
+  // stall indefinitely in background/occluded tabs. SECTION_IDS must
+  // be in document order (about -> skills -> experience -> ...) or a
+  // later-checked section overwrites the correct active state.
   React.useEffect(() => {
-    let ticking = false
-    const onScroll = () => {
-      if (ticking) return
-      ticking = true
-      window.requestAnimationFrame(() => {
-        ticking = false
-        const y = window.scrollY
-        setScrolled(y > 24)
-        if (y < 180) {
-          setActive(null)
-          return
-        }
-        const probe = y + window.innerHeight * 0.4
-        let current = null
-        SECTION_IDS.forEach(id => {
-          const el = document.getElementById(id)
-          if (el && el.getBoundingClientRect().top + y <= probe) current = id
-        })
-        setActive(current)
+    const update = () => {
+      const y = window.scrollY
+      setScrolled(y > 24)
+      if (y < 180) {
+        setActive(null)
+        return
+      }
+      const probe = y + window.innerHeight * 0.4
+      let current = null
+      SECTION_IDS.forEach(id => {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top + y <= probe) current = id
       })
+      setActive(current)
     }
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    window.addEventListener("hashchange", update)
+    return () => {
+      window.removeEventListener("scroll", update)
+      window.removeEventListener("hashchange", update)
+    }
   }, [])
 
   React.useEffect(() => {
