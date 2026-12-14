@@ -88,15 +88,20 @@ html {
     pointer-events: none;
     filter: blur(72px);
     z-index: 0;
+    /* Fade the glow to transparent well before its box edges so the
+       section's overflow-hidden clip can never draw a straight
+       hard edge where the glow is sliced. */
+    -webkit-mask-image: radial-gradient(closest-side, #000 42%, transparent 76%);
+    mask-image: radial-gradient(closest-side, #000 42%, transparent 76%);
   }
   .home-hero-glow-left {
-    left: -13rem;
-    top: -9rem;
+    left: -9rem;
+    top: -7rem;
     background: #7c3aed;
     opacity: 0.30;
   }
   .home-hero-glow-right {
-    right: -11rem;
+    right: -8rem;
     top: 3rem;
     background: #d946ef;
     opacity: 0.20;
