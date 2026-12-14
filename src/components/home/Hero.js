@@ -50,7 +50,7 @@ const Hero = () => {
 
       <div className="relative z-[1] grid items-center gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(370px,0.98fr)] xl:gap-10">
         <div>
-          <div className="home-hero-ring home-float mx-auto mb-5 h-32 w-32 rounded-full p-1.5 shadow-2xl sm:h-36 sm:w-36 lg:mx-0">
+          <div className="home-hero-ring home-float mx-auto mb-5 h-28 w-28 rounded-full p-1.5 shadow-2xl sm:h-36 sm:w-36 lg:mx-0">
       <img
         src={avatarImg}
         alt="Shaunak Hawaldar portrait"
@@ -59,7 +59,7 @@ const Hero = () => {
         className="h-full w-full rounded-full object-cover"
       />
     </div>
-    <h1 className="home-grad-text m-0 text-balance text-[clamp(2.15rem,7vw,3.4rem)] font-extrabold leading-[1.08]">
+    <h1 className="home-grad-text m-0 text-balance text-[clamp(1.9rem,9vw,3.4rem)] font-extrabold leading-[1.08]">
       {PROFILE.name}
     </h1>
     <p className="mt-2 text-lg font-medium text-violet-100 sm:text-xl">
