@@ -1,7 +1,6 @@
 import * as React from "react"
 import { Link } from "gatsby"
-import { MdMenu, MdClose } from "react-icons/md"
-import avatarImg from "../images/avatar.webp"
+import { MdClose, MdMenu, MdTerminal } from "react-icons/md"
 import "../components/home/home.css"
 
 const LINKS = [
@@ -108,19 +107,23 @@ const Header = () => {
       >
         <Link
           to="/"
-          className="flex min-h-[44px] min-w-0 items-center gap-2.5 no-underline"
+          className="home-pressable flex min-h-[44px] min-w-0 items-center gap-2.5 no-underline"
           aria-label="Shaunak Hawaldar — home"
           onClick={() => setOpen(false)}
         >
-          <img
-            src={avatarImg}
-            alt=""
-            width="36"
-            height="36"
-            className="h-9 w-9 rounded-full object-cover ring-2 ring-white/40"
-          />
-          <span className="hidden whitespace-nowrap text-base font-bold text-white min-[360px]:block">
-            Shaunak Hawaldar
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg ring-1 ring-white/30"
+            aria-hidden="true"
+          >
+            <MdTerminal size={18} />
+          </span>
+          <span className="hidden leading-none min-[360px]:block" aria-hidden="true">
+            <span className="block whitespace-nowrap text-[15px] font-bold tracking-tight text-white">
+              shaunak<span className="text-fuchsia-300">.devops</span>
+            </span>
+            <span className="mt-1.5 block whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.24em] text-white/55">
+              Cloud • DevOps
+            </span>
           </span>
         </Link>
 
