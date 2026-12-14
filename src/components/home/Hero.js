@@ -44,7 +44,7 @@ const Hero = () => {
   )
 
   return (
-    <Reveal as="section" className="relative mb-10 overflow-hidden text-center lg:mb-14 lg:text-left">
+    <Reveal as="section" className="relative mb-10 text-center lg:mb-14 lg:text-left">
       <span className="home-hero-glow home-hero-glow-left" aria-hidden="true" />
       <span className="home-hero-glow home-hero-glow-right" aria-hidden="true" />
 

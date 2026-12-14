@@ -37,6 +37,10 @@ html {
 body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
+  /* Clip-only (not hidden): prevents horizontal scrollbar from
+     intentionally bleeding decorative glows without creating a
+     scroll container that would break position: sticky header. */
+  overflow-x: clip;
   color: var(--color-text);
   font-family: sans-serif;
   font-family: var(--font-sans);
